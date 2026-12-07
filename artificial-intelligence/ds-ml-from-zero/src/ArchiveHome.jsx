@@ -6,8 +6,8 @@ import {readingSequence} from './ChapterNavigator'
 const summaries = {
   introduccion: 'El comienzo de una transición. Qué aprender, por qué y en qué orden.',
   python: 'El lenguaje con el que dar forma a tus datos. De los tipos a pandas.',
-  estadistica: 'Centro, dispersión y probabilidad. Entender qué cuentan los números.',
-  eda: 'Mirar de cerca, encontrar patrones y hacer mejores preguntas.',
+  estadistica: 'Estadística descriptiva, inferencia y matemáticas para entender los modelos.',
+  eda: 'Explora distribuciones y relaciones, investiga atípicos y prepara la evaluación.',
   'regresion-lineal': 'De la recta a varias variables. Coeficientes, errores y evaluación.',
   'regresion-logistica': 'Probabilidades, clases y umbrales. Interpretar y evaluar un clasificador.',
   glosario: 'Los términos que aparecen en el estudio y en el trabajo con datos.',

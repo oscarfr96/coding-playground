@@ -225,6 +225,7 @@ footer a,.eyebrow,.dialog-head,.code-block>div{display:flex;align-items:center}.
 .sample-bars {align-items:end;gap:5px}.sample-bars>span {display:grid;justify-items:center;gap:2px}
 .sample-bars i {width:16px;background:#8da99a}.sample-bars>span:last-child i {background:#c5805e}
 .sample-plot {width:230px;max-width:100%;height:auto}.sample-plot text {font:9px var(--sans);fill:var(--ink)}
+.sample-distributions {display:block;width:440px;margin-top:8px}.sample-distributions text {font-size:11px}
 .theory .api-notes {border:0;background:transparent;padding:0}
 .theory .api-notes h3 {color:#4b5850;margin-bottom:8px}
 .theory .api-notes dl>div {display:grid;grid-template-columns:minmax(106px,.64fr) minmax(0,1.75fr);gap:18px;padding:9px 0;border-color:var(--line)}
