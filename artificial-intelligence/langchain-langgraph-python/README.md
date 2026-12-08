@@ -1,8 +1,8 @@
 # LangChain y LangGraph con Python
 
 Repositorio de prácticas de mi formación en aplicaciones con modelos de lenguaje.
-Recoge **25 ejercicios en cinco temas y cinco aplicaciones**: desde una primera
-llamada a un modelo hasta RAG, memoria persistente y flujos con intervención humana.
+Recoge **27 ejercicios en seis temas y seis aplicaciones**: desde una primera
+llamada a un modelo hasta agentes con herramientas y una práctica final de SOC multiagente.
 
 Los ejercicios conservan la progresión del curso. La revisión posterior unifica
 configuración y dependencias, actualiza las APIs y añade pruebas sobre los
@@ -17,6 +17,7 @@ comportamientos que necesitan especial cuidado: persistencia, aislamiento y erro
 | [03 · RAG](examples/tema_03_rag/README.md) | Carga, fragmentación, embeddings, Chroma y multiquery | 7 |
 | [04 · LangGraph](examples/tema_04_langgraph/README.md) | Estado, nodos, rutas condicionales, reducers y reuniones | 4 |
 | [05 · Memoria](examples/tema_05_memoria/README.md) | Historial, checkpointers, SQLite, ventanas y memoria vectorial | 6 |
+| [06 · Agentes](examples/tema_06_agentes/README.md) | Agente de Gmail, herramientas y supervisor multiagente | 2 |
 
 ## Aplicaciones
 
@@ -27,9 +28,10 @@ comportamientos que necesitan especial cuidado: persistencia, aislamiento y erro
 | [Asistente de contratos](apps/asistente_legal_rag/README.md) | RAG con MMR, multiquery, fusión de rankings y fuentes visibles |
 | [Helpdesk](apps/helpdesk_system/README.md) | RAG, clasificación, `interrupt` y reanudación con `Command` |
 | [Chat por usuario](apps/multiuser_chat_system/README.md) | Varios chats, checkpoints SQLite y recuerdos filtrados por usuario |
+| [Práctica final · SOC](apps/soc_multiagent/README.md) | Tres especialistas, evidencias, FastAPI, SQLite y dashboard Streamlit |
 
 Para revisar el código, un buen recorrido es el [analizador de sentimientos](examples/tema_02_componentes/analizador_sentimientos.py),
-el [grafo de helpdesk](apps/helpdesk_system/graph.py) y las [pruebas de aplicaciones](tests/test_apps.py).
+el [grafo de helpdesk](apps/helpdesk_system/graph.py), el [supervisor SOC](apps/soc_multiagent/supervisor.py) y las [pruebas de integración SOC](tests/test_soc.py).
 
 ## Instalación
 
@@ -58,7 +60,8 @@ Copy-Item .env.example .env
 En macOS/Linux, usa `python3 -m venv .venv` y `.venv/bin/python`.
 Con pip, sustituye `uv run python` por el Python del entorno y `uv run ruff` por su ejecutable `ruff`.
 Para instalar solo los fundamentos: `pip install -e .`; extras disponibles:
-`rag`, `memory`, `apps`, `google` y `dev`.
+`rag`, `memory`, `agents`, `soc`, `apps`, `gmail`, `google` y `dev`.
+`apps` incluye las dependencias de los seis proyectos; Gmail/OAuth se instala solo con `gmail`.
 
 ## Probar sin clave API
 
@@ -67,12 +70,15 @@ uv run python -m examples.tema_02_componentes.chat_prompt_template
 uv run python -m examples.tema_02_componentes.ejemplo_runnables
 uv run python -m examples.tema_03_rag.text_splitter
 uv run python -m examples.tema_04_langgraph.control_flujo_langgraph
+uv run python -m examples.tema_06_agentes.agente_ia_langgraph
+uv run python -m examples.tema_06_agentes.sistema_multiagente
+uv run python -m apps.soc_multiagent
 uv run python -m pytest -q
 ```
 
 Las pruebas usan modelos y embeddings simulados; bloquean conexiones externas.
 Comprueban ambas rutas del helpdesk, recuperación tras reiniciar SQLite, borrado real
-de chats, aislamiento por usuario, indexación sin duplicados y flujos de Streamlit.
+de chats, aislamiento por usuario, indexación sin duplicados, handoffs de agentes, contratos de APIs y flujos de Streamlit.
 
 ## Ejecutar con un modelo
 
@@ -90,7 +96,7 @@ Cada README explica requisitos, orden de ejecución y límites del ejercicio.
 ## Estructura y decisiones
 
 ```text
-examples/          Ejercicios pequeños, organizados por los cinco temas
+examples/          Ejercicios pequeños, organizados por los seis temas
 apps/              Aplicaciones con interfaz y lógica separadas
 src/llm_playground/ Configuración, modelos y utilidades compartidas
 data/samples/      Textos ficticios reproducibles y sin datos personales
@@ -107,13 +113,15 @@ local_data/        Índices, historiales y originales locales; excluido de Git
 
 ## Alcance
 
+El recorrido termina con los agentes del tema 06 y la práctica final SOC. Las demos de esos ejemplos funcionan sin claves y sus modos reales se activan explícitamente.
+
 Son prácticas educativas y demos locales. La selección de usuario no es autenticación;
 las aplicaciones se arrancan en loopback y no incluyen despliegue multiusuario en red.
 El porcentaje del analizador de CV es orientativo y las respuestas del modelo deben revisarse.
 
 El ejercicio de memoria con `RunnableWithMessageHistory` se conserva como parte del
 recorrido del curso, aunque LangChain 1.x lo marca como deprecado. Los ejercicios
-posteriores y las aplicaciones usan persistencia de LangGraph.
+posteriores y las aplicaciones conversacionales usan persistencia de LangGraph. El supervisor de la dependencia `langgraph-supervisor` también puede emitir un aviso de compatibilidad; los trabajadores nuevos usan `create_agent`.
 
 El material anterior (incluidos PDFs, vídeo, copias de proyectos y bases de datos)
 se conserva localmente en `local_data/originales/`. Las demos revisadas crean índices

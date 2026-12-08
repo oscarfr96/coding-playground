@@ -24,7 +24,10 @@ rag = [
     "pypdf>=6,<8",
 ]
 memory = ["langgraph-checkpoint-sqlite>=3,<4"]
-apps = ["langchain-langgraph-course[rag,memory]", "streamlit>=1.40,<2"]
+apps = ["langchain-langgraph-course[rag,memory,soc]", "streamlit>=1.40,<2"]
+agents = ["langchain>=1,<2", "langgraph-supervisor>=0.0.31,<1"]
+soc = ["langchain-langgraph-course[agents]", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.28,<1"]
+gmail = ["google-api-python-client>=2,<3", "google-auth-oauthlib>=1,<2"]
 google = ["langchain-google-community[drive]>=3,<4"]
 dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
 

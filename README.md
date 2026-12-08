@@ -12,7 +12,7 @@ learning process.
 
 | Project | What to explore | Current scope |
 | --- | --- | --- |
-| [LangChain and LangGraph course](artificial-intelligence/langchain-langgraph-python/README.md) | LCEL, RAG, graph workflows, persistence and semantic memory | 25 exercises, five Streamlit apps and offline behavior/UI tests |
+| [LangChain and LangGraph course](artificial-intelligence/langchain-langgraph-python/README.md) | LCEL, RAG, graph workflows, persistence and semantic memory | 27 exercises, six local apps, final multi-agent SOC and offline behavior/UI tests |
 | [Personal portfolio](react/portfolio/README.md) | React, TypeScript, bilingual content and reusable components | Portfolio with English/Spanish CV downloads |
 | [Óscar predice](artificial-intelligence/machine-learning/oscar-predice/README.md) | Data collection, model assumptions and evaluation | F1 experiments and an initial polling-error exercise |
 | [C# from zero to hero](C%23/from_zero_to_hero/README.md) | Fundamentals, collections, OOP and concurrency | Interactive console menu with 22 entries |

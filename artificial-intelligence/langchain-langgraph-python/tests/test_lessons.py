@@ -1,4 +1,3 @@
-import importlib
 from pathlib import Path
 
 import pytest
@@ -17,17 +16,37 @@ from examples.tema_05_memoria.memoria_simple_langchain import create_chain as me
 from llm_playground.memory import create_chat_graph
 
 
-def test_every_example_and_app_can_be_imported_without_a_key_or_input(monkeypatch):
-    def blocked(*args, **kwargs):
-        raise AssertionError("Importar no debe pedir entrada ni crear un cliente.")
+def test_every_example_and_app_can_be_imported_without_a_key_or_input():
+    # Un proceso separado verifica importaciones limpias sin recargar clases
+    # Pydantic en el proceso que ejecuta las demás pruebas.
+    import subprocess
+    import sys
 
-    monkeypatch.setattr("builtins.input", blocked)
-    monkeypatch.setattr("llm_playground.config.get_settings", blocked)
     root = Path(__file__).resolve().parents[1]
-    for folder in ["examples", "apps"]:
-        for file in (root / folder).rglob("*.py"):
-            module = ".".join(file.relative_to(root).with_suffix("").parts)
-            importlib.reload(importlib.import_module(module))
+    script = """
+import builtins
+import importlib
+import socket
+import webbrowser
+from pathlib import Path
+from llm_playground import config
+
+def blocked(*args, **kwargs):
+    raise AssertionError('Importar no debe pedir entrada, autenticación ni usar la red.')
+
+builtins.input = blocked
+socket.socket.connect = blocked
+webbrowser.open = blocked
+config.get_settings = blocked
+for folder in ['examples', 'apps']:
+    for file in Path(folder).rglob('*.py'):
+        module = '.'.join(file.with_suffix('').parts)
+        importlib.import_module(module)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=root, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_deterministic_course_flows():

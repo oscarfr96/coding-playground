@@ -1,7 +1,7 @@
 # Aplicaciones del curso
 
 Las interfaces usan Streamlit; los servicios se pueden probar sin abrir la interfaz.
-Ejecuta desde la raíz del curso, después de instalar el extra `apps` y configurar `.env`.
+Ejecuta desde la raíz del curso, después de instalar el extra `apps`. Las aplicaciones con LLM real requieren `.env`; el SOC incluye una demo sin claves.
 
 ## Chat básico
 
@@ -19,6 +19,7 @@ la sesión. El modelo se selecciona con `OPENAI_API_MODEL`.
 - [Asistente de contratos](asistente_legal_rag/README.md): RAG con fuentes verificables.
 - [Helpdesk](helpdesk_system/README.md): decisiones y revisión humana con checkpoints.
 - [Chat por usuario](multiuser_chat_system/README.md): historial y recuerdos separados.
+- [Práctica final SOC](soc_multiagent/README.md): tres especialistas, API, persistencia y dashboard.
 
 Los archivos duplicados de la carpeta original `projects/` se conservan en
 `local_data/originales/projects/`; estas son las versiones revisadas para el curso.
