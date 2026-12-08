@@ -11,10 +11,10 @@ function Range({label,value,onChange,min,max,step=1,unit=''}) {
 function Metrics({items}) {
   return <dl className="model-metrics" aria-live="polite">{items.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 }
-function PythonExample({name,code}) {
+function PythonExample({name,code,explanation}) {
   const [open,setOpen]=useState(false)
   return <details className="model-python" onToggle={event=>setOpen(event.currentTarget.open)}><summary>Ver y ejecutar el cálculo en Python</summary>
-    {open&&<React.Suspense fallback={<pre>{code}</pre>}><CodeCell name={name} caption="Cálculo con los valores seleccionados" code={code}/></React.Suspense>}
+    {open&&<React.Suspense fallback={<pre>{code}</pre>}><CodeCell name={name} caption="Cálculo con los valores seleccionados" code={code} explanation={explanation}/></React.Suspense>}
   </details>
 }
 function Plot({xmin,xmax,ymin,ymax,xticks,yticks,xlabel,ylabel,label,children}) {
@@ -74,7 +74,7 @@ print("RMSE:", np.sqrt(np.mean((Y_real - Y_pred)**2)).round(3))`
     </Plot>
     <p className="model-caption">Puntos rellenos, precios observados. Círculos huecos, predicciones. Segmentos verticales, residuos.</p>
     <Metrics items={[['MSE',fmt(mse)+' k€²'],['RMSE',fmt(Math.sqrt(mse))+' k€']]}/>
-    <PythonExample name="recta-interactiva" code={code}/>
+    <PythonExample name="recta-interactiva" explanation={`Para la primera casa, la recta estima ${fmt(pred[0])} k€ y el precio observado es 110 k€. De ahí el primer residuo, ${fmt(prices[0]-pred[0])} k€. El MSE promedia los cuadrados de los cinco residuos. Su raíz vuelve a expresarse en k€.`} code={code}/>
   </Frame>
 }
 function Squared() {
@@ -93,7 +93,7 @@ print("MSE:", np.mean(error**2))`
     <Range label="Última predicción" value={last} onChange={setLast} min={300} max={550} step={10} unit="ventas"/>
     <div className="model-table"><table><thead><tr><th>Real</th><th>Predicción</th><th>Residuo</th><th>Error²</th></tr></thead><tbody>{observed.map((value,i)=><tr key={i}><td>{value}</td><td>{pred[i]}</td><td>{errors[i]}</td><td><span className="error-contribution" style={{width:Math.max(1,errors[i]**2/22500*100)+'%'}}/>{fmt(errors[i]**2)}</td></tr>)}</tbody></table></div>
     <Metrics items={[['Suma de cuadrados',fmt(mse*4)],['MSE',fmt(mse)],['RMSE',fmt(Math.sqrt(mse))+' ventas']]}/>
-    <PythonExample name="error-cuadratico" code={code}/>
+    <PythonExample name="error-cuadratico" explanation={`El último residuo vale 400 − ${last} = ${errors[3]}. Aporta ${fmt(errors[3]**2)} a la suma de cuadrados. Al sumar las cuatro aportaciones y dividir entre cuatro sale ${fmt(mse)}.`} code={code}/>
   </Frame>
 }
 function Variance() {
@@ -109,7 +109,7 @@ function Variance() {
     </Plot>
     <p className="model-caption">Línea discontinua, media 100. Línea continua, predicción constante {100+bias}. Usamos divisor n.</p>
     <Metrics items={[['Varianza de y',fmt(variance)],['MSE',fmt(mse)],['Identidad de este ejemplo',fmt(variance)+' + ('+bias+')² = '+fmt(mse)]]}/>
-    <PythonExample name="varianza-mse" code={`import numpy as np
+    <PythonExample name="varianza-mse" explanation={`La varianza mide las distancias cuadráticas a 100, la media de estas cinco cifras. Usar ${100+bias} como predicción suma (${bias})² a esa varianza y da un MSE de ${fmt(mse)}.`} code={`import numpy as np
 y = np.array(${JSON.stringify(values)})
 pred = ${100+bias}
 print("Varianza (ddof=0):", np.var(y))
@@ -128,7 +128,7 @@ function Multiple() {
     </Plot>
     <p className="model-caption">Cada recta es un corte del plano a un número fijo de habitaciones. La coloreada usa {rooms}. Las referencias usan una y cinco.</p>
     <Metrics items={[['Predicción',prediction+' k€'],['Un m² adicional', '+2 k€, con habitaciones fijas']]}/>
-    <PythonExample name="coeficientes-multiples" code={`m1, m2, b = 2, 15, 20
+    <PythonExample name="coeficientes-multiples" explanation={`El precio parte de 20 k€. La superficie aporta ${2*area} k€ y las habitaciones añaden ${15*rooms} k€. Las tres cantidades suman ${prediction} k€.`} code={`m1, m2, b = 2, 15, 20
 superficie = ${area}
 habitaciones = ${rooms}
 Y = m1*superficie + m2*habitaciones + b
@@ -143,7 +143,7 @@ function Split() {
     <div className="split-legend"><span>Entrenamiento · {100-percent} filas</span><span>Test · {percent} filas</span></div>
     <div className="split-process"><div><strong>Train</strong><span>Ajustar transformaciones y modelo</span><code>fit(X_train, y_train)</code></div><div><strong>Test reservado</strong><span>Estimar el rendimiento final</span><code>predict(X_test)</code></div></div>
     <p className="model-caption">Cien observaciones didácticas. La figura ilustra los tamaños de las particiones. El código imprime sus tamaños usando scikit-learn.</p>
-    <PythonExample name="division-dataset" code={`import numpy as np
+    <PythonExample name="division-dataset" explanation={`Hay cien filas, así que reservar el ${percent} % deja exactamente ${percent} en prueba y ${100-percent} para aprender. La semilla fija qué filas caen en cada grupo.`} code={`import numpy as np
 from sklearn.model_selection import train_test_split
 X = np.arange(100).reshape(-1, 1)
 y = np.arange(100)
@@ -167,7 +167,7 @@ function Sigmoid() {
     </Plot>
     <Metrics items={[['Probabilidad aproximada',fmt(p*100)+' %'],['Odds · p/(1−p)',fmt(Math.exp(z))],['Pendiente local mp(1−p)',fmt(beta*p*(1-p),3)]]}/>
     <p className="model-caption">La línea discontinua marca p = 0.5. El tramo melocotón es la tangente en el punto seleccionado. Los coeficientes están elegidos para explorar la fórmula.</p>
-    <PythonExample name="probabilidad-sigmoide" code={`from math import exp
+    <PythonExample name="probabilidad-sigmoide" explanation={`Con estos valores, la puntuación es ${fmt(z)}. La sigmoide la convierte en una probabilidad del ${fmt(100*p)} %. Las odds dividen la probabilidad de aprobar entre la de suspender. La pendiente local indica cuánto varía p por hora en las inmediaciones de este punto.`} code={`from math import exp
 m = ${beta}
 b = ${intercept}
 X = ${hours}
@@ -194,7 +194,7 @@ function Threshold() {
     <div className="model-table"><table className="confusion-matrix"><caption>Matriz de confusión</caption><thead><tr><th/><th>Predice 0</th><th>Predice 1</th></tr></thead><tbody><tr><th>Real 0</th><td>TN · {tn}</td><td>FP · {fp}</td></tr><tr><th>Real 1</th><td>FN · {fn}</td><td>TP · {tp}</td></tr></tbody></table></div>
     <Metrics items={[['Accuracy',fmt((tn+tp)/10)],['Precision',fmt(precision)],['Recall',fmt(recall)],['Brier de las probabilidades',fmt(brier,4)]]}/>
     <p className="model-caption">El umbral cambia las etiquetas y sus métricas. Las probabilidades siguen siendo las mismas, así que su Brier se mantiene. Precision se muestra como 0 si faltan positivos predichos.</p>
-    <PythonExample name="umbral-logistico" code={`import numpy as np
+    <PythonExample name="umbral-logistico" explanation={`Con este corte quedan ${tp} aciertos entre ${tp+fp} avisos positivos. ${tp+fp ? `La precisión es ${tp}/${tp+fp}.` : "La celda muestra precisión cero por convenio al faltar avisos positivos."} El recall cuenta esos mismos ${tp} entre los ${tp+fn} positivos reales. El Brier usa las probabilidades anteriores al corte.`} code={`import numpy as np
 from sklearn.metrics import confusion_matrix, precision_score, recall_score, brier_score_loss
 y = np.array(${JSON.stringify(truths)})
 p = np.array(${JSON.stringify(probabilities)})

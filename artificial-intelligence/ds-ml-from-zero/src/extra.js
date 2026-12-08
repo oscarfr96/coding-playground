@@ -167,14 +167,14 @@ def test_superficie_invalida():
 ]
 
 export const extraChapter = {
-  id:'extra', number:'', short:'Extra', title:'Extra',
-  description:'Del notebook a una aplicación comprensible. Arquitectura de APIs, responsabilidades y código que puedes probar y mantener.',
+  id:'extra', number:'', short:'Extra', title:'Del notebook a una API',
+  description:'Sigue una tasación desde que alguien envía los metros cuadrados hasta que recibe un precio. Por el camino verás dónde validar los datos, cómo probar el cálculo y qué guardar para repetirlo.',
   sections:[
     {id:'fastapi',title:'Arquitectura de una API con FastAPI',theory:[
-      'Una **API** ofrece operaciones a otros programas mediante un contrato. En una API HTTP, ese contrato especifica la ruta, el método, los datos de entrada y las respuestas posibles. Un cliente puede ser una web, un script o un servicio. FastAPI recibe esas peticiones y conecta cada una con una función de Python.',
-      'La **arquitectura** organiza las responsabilidades del programa y sus relaciones. En una arquitectura por capas, la recepción HTTP, las decisiones de la aplicación y el acceso a datos tienen límites reconocibles. Esos límites facilitan entender dónde hacer un cambio y qué comprobar después.',
+      "En el capítulo de regresión has pedido un precio desde Python. Imagina ahora que quien lo pide es una web. La persona escribe «60 m², Centro», pulsa un botón y espera un importe. Una **API** permite que la web haga esa pregunta a otro programa mediante un acuerdo conocido por ambos, el **contrato**. En este apéndice usamos tarifas fijas para poder seguir hasta el último euro de la respuesta.",
+      "En nuestro contrato, la web envía los datos de la vivienda por HTTP y el servidor devuelve el precio en euros. **FastAPI** conecta esa petición con una función de Python. La arquitectura aparece al repartir el trabajo. Una pieza recibe el mensaje, otra calcula la tasación y otra conoce las tarifas.",
       heading('api-recorrido','Qué ocurre entre la petición y la respuesta'),
-      'Un endpoint como `POST /api/v1/tasaciones` representa una operación. El cuerpo JSON contiene los datos de la vivienda. El servidor interpreta el contrato, ejecuta el caso de uso y devuelve otra representación JSON junto con un código HTTP.',
+      "El cliente envía `POST /api/v1/tasaciones`. `POST` es el método y `/api/v1/tasaciones` es la ruta. Juntos identifican la operación o **endpoint**. Los campos viajan en el cuerpo como JSON, un formato de texto con nombres y valores. En la vuelta, el código HTTP cuenta cómo fue la operación y el cuerpo lleva el resultado o el detalle del error.",
       'El siguiente diagrama muestra la llamada desde el navegador y su respuesta de vuelta. Elige un caso, envía la petición y sigue las conexiones entre las capas. Puedes pausar o avanzar paso a paso para inspeccionar los datos. La tasación usa **tarifas fijas de demostración** para que puedas seguir el cálculo.',
       visual('request','Recorrido de una petición de tasación','cliente HTTP validación Pydantic router servicio repositorio respuesta JSON 200 422'),
       notes('Las responsabilidades',
@@ -187,7 +187,8 @@ export const extraChapter = {
       heading('api-contratos','Contratos, validación y errores'),
       'Un **contrato de entrada** expresa qué datos acepta una operación. Sus tipos y restricciones ayudan a detectar peticiones incompletas o incoherentes. Un **contrato de salida** define qué campos entrega la aplicación a sus consumidores y permite validar y filtrar la respuesta.',
       'En nuestro ejemplo, la superficie debe ser un número finito mayor que cero y de hasta 1000 m². La zona es texto con una longitud acotada. Activamos el modo estricto y rechazamos campos adicionales. Esta decisión hace explícito qué formato debe enviar el cliente.',
-      'La **validación estructural** comprueba formato, tipos y límites declarados. La **validación de negocio** comprueba reglas que necesitan contexto, como disponer de una tarifa para esa zona. El servicio también protege sus invariantes para poder usarse desde un script u otra entrada.',
+      "Prueba dos peticiones en el diagrama. Con cero metros cuadrados, la comprobación de la superficie falla ^^antes de calcular nada^^. Con 60 m² en una zona desconocida, la ficha tiene la forma correcta y ^^el problema solo se descubre al buscar su tarifa^^. La primera comprobación es **estructural**. La segunda depende de una **regla de negocio**. El servicio vuelve a comprobar la superficie para poder utilizar el cálculo también desde un script.",
+      {kind:'check', question:'La zona Este está bien escrita y tiene una superficie válida. ¿Qué pieza descubre el problema?', answer:'El contrato acepta la ficha. Cuando el servicio pide la tarifa, el repositorio devuelve None porque Este no tiene una entrada. El servicio señala la zona desconocida y el endpoint la traduce al código 422 acordado para esta API.'},
       notes('Respuestas HTTP',
         ['200','La operación se completó y devuelve la tasación.'],
         ['422','Los datos incumplen el contrato o la zona carece de tarifa según la política del ejemplo. El cliente puede corregir su petición.'],
@@ -202,7 +203,7 @@ export const extraChapter = {
       'El ejemplo requiere **Python 3.10 o posterior** y **Pydantic 2**. La operación calcula `superficie × tarifa`. Un sistema de ML puede sustituir esa regla por un pipeline entrenado manteniendo el mismo contrato cuando su significado siga siendo compatible.',
 
       heading('api-dependencias','Inyección de dependencias y recursos'),
-      'Una **dependencia** es una pieza que otra necesita para realizar su trabajo. La **inyección de dependencias** consiste en suministrarla desde fuera. El servicio recibe un objeto que sabe obtener tarifas, de modo que el punto de composición decide qué implementación conectar.',
+      "Piensa en alguien que hace tasaciones con una lista de tarifas sobre la mesa. Podrías darle la lista del portal o una hoja con dos precios inventados para una prueba. La operación que hace con ella es la misma. En código, la fuente de tarifas es una **dependencia**. Entregársela al crear el servicio se llama **inyección de dependencias**.",
       '`Depends(get_servicio)` declara esa necesidad al framework. FastAPI resuelve la función proveedora y entrega el resultado al endpoint. En el ejemplo, `get_servicio` conecta el repositorio de memoria con el servicio. El `Protocol` del servicio describe la operación esperada de la fuente de datos.',
       'Si incorporas SQLAlchemy, una sesión de base de datos suele tener un alcance asociado a la petición. Una dependencia con `yield` puede abrirla y cerrarla de forma controlada. La operación debe definir su **transacción** para confirmar cambios coherentes o revertirlos si falla. El alcance de una sesión y el de una transacción son decisiones relacionadas.',
       'Los recursos costosos compartidos, como un pipeline de inferencia, pueden cargarse durante `lifespan` y liberarse al apagar la aplicación. Cada proceso de servidor mantiene sus propios recursos en memoria. Hay que tenerlo en cuenta al aumentar el número de workers.',
@@ -218,7 +219,7 @@ export const extraChapter = {
       'Una prueba que solo observa un código 200 puede pasar aunque el importe sea erróneo. Comprueba también el contenido y las decisiones que importan al usuario.',
 
       heading('api-produccion','Qué cambia al llevarlo a producción'),
-      'La **configuración** reúne valores que varían entre entornos, como URLs y credenciales. Puede centralizarse en `core/config.py` y cargarse desde variables de entorno. El **logging** registra eventos con identificadores de petición, duraciones y contexto. Las credenciales y los datos personales requieren un tratamiento acorde con su sensibilidad.',
+      "Imagina que un cliente te avisa de que ayer la misma vivienda recibía otra tasación. Para investigar necesitas saber qué versión contestó, con qué configuración y cuánto tardó. La **configuración** reúne valores que cambian entre entornos, como la URL de la base de datos. El registro de eventos o **logging** puede guardar la versión y un identificador de petición que te permitan reconstruir lo ocurrido sin volcar datos personales o credenciales.",
       'Para una API de ML, guarda juntos el preprocesamiento, el estimador y la versión del artefacto. La misma definición de características debe aplicarse durante entrenamiento e inferencia. Registra qué versión produjo cada predicción para poder investigar cambios de comportamiento.',
       'La **escalabilidad** consiste en mantener el servicio útil al aumentar la demanda. La organización del código ayuda a cambiarlo. La capacidad real depende también del coste del cálculo, la base de datos, la memoria y la concurrencia. Mide primero el cuello de botella. Una tarea larga puede necesitar una cola y un worker, con un identificador para consultar su estado.',
       '`async def` permite cooperar durante esperas de operaciones asíncronas. Una función de inferencia costosa sigue consumiendo CPU. Revisa cómo se ejecuta para evitar bloquear el servidor. Un cambio incompatible en el contrato exige planificar la migración de sus consumidores, por ejemplo mediante una nueva versión de la API.',
@@ -233,19 +234,19 @@ export const extraChapter = {
       )
     ]},
     {id:'arquitectura',title:'Arquitectura de software y código limpio',theory:[
-      'La **arquitectura de software** recoge las decisiones sobre las partes de un sistema, sus responsabilidades y la manera en que colaboran. Ayuda a localizar un cambio, comprender su impacto y conservar un comportamiento coherente cuando el proyecto crece.',
-      'El **código limpio** hace que la intención sea fácil de leer y que las reglas se puedan modificar y probar con confianza. Se manifiesta en nombres precisos, funciones con un propósito claro, dependencias explícitas y un tratamiento consistente de errores y datos.',
+      "Mañana cambia la tarifa del centro. Pasado mañana, la web quiere recibir también la moneda. ¿Tendrías que tocar el mismo archivo en los dos casos? La **arquitectura de software** se ve en decisiones pequeñas como dónde vive cada regla y quién necesita conocerla.",
+      "Cuando vuelvas a este proyecto dentro de seis meses, agradecerás poder leer `precio_eur / superficie_m2` sin buscar qué unidades usaste. Escribir **código limpio** consiste en dejar esa intención a la vista, desde los nombres hasta la forma de comunicar una entrada inválida.",
 
       heading('software-limites','Responsabilidades, cohesión y acoplamiento'),
       'La **responsabilidad** de una pieza describe el trabajo del que se ocupa. Una función de normalización transforma valores. Un lector de CSV conoce el formato de un archivo. Un endpoint conoce HTTP. Cada responsabilidad tiene motivos distintos para cambiar.',
       'La **cohesión** expresa cuánto se relacionan las tareas de una misma pieza. Una función que calcula precio por metro cuadrado tiene un propósito reconocible. Si además abre archivos, escribe logs y envía emails, reúne decisiones que evolucionan de forma independiente.',
       'El **acoplamiento** expresa cuánto necesita conocer una pieza sobre otra. Cuando una regla consulta directamente una ruta de disco global, cambiar el origen de datos puede obligar a tocar el cálculo. Recibir los datos como argumentos reduce ese conocimiento.',
-      'En la API de tasación, el router recibe la petición, el servicio resuelve el cálculo y el repositorio obtiene la tarifa. La **responsabilidad** describe el trabajo de cada pieza. La **cohesión** relaciona las tareas que agrupamos dentro de ella. El **acoplamiento** aparece en los contratos que necesita conocer para colaborar con las demás.',
+      "Sigue las tres piezas en el dibujo. Si mañana las tarifas pasan de un diccionario a una base de datos, el repositorio tendrá trabajo. El servicio podrá seguir pidiendo el precio por metro cuadrado con la misma operación. Ese cambio concreto te permite juzgar cuánto conocen unas piezas de otras.",
       visual('boundaries','Una tasación, tres responsabilidades','responsabilidad cohesión acoplamiento HTTP dominio repositorio pipeline fronteras dependencias'),
       'La separación se concreta con funciones, módulos y contratos. Una arquitectura por capas agrupa transporte, aplicación y acceso a datos. La arquitectura **hexagonal** organiza las entradas y salidas mediante puertos y adaptadores. **Clean Architecture** enfatiza que las reglas centrales dependan de abstracciones estables. La elección depende de los cambios y límites que necesitas gestionar.',
 
       heading('software-funciones','Funciones con intención y datos explícitos'),
-      'Una **función pura** obtiene su resultado a partir de los argumentos y carece de efectos observables sobre el exterior. Para las mismas entradas produce el mismo resultado. Leer el reloj, modificar un archivo o mutar un objeto recibido introduce efectos que hay que controlar.',
+      "La división que calcula el precio por metro cuadrado cabe en una función. Dale los mismos 180 000 € y los mismos 60 m² y siempre te devolverá 3000 €/m². Si además no modifica nada fuera de la llamada, es una **función pura**. Puedes probarla con una sola fila, sin abrir el portal ni cargar un archivo.",
       'Un núcleo de transformaciones puras facilita comprobar reglas con pocos datos. Una capa exterior puede encargarse de leer archivos, llamar servicios y guardar resultados. En Data Science, esto permite reutilizar el cálculo desde un notebook, una API o un proceso por lotes.',
       notes('Decisiones al escribir una función',
         ['Nombres','Incluye la magnitud o unidad cuando evita ambigüedad. `superficie_m2` y `precio_eur` permiten leer el cálculo.'],
@@ -257,11 +258,15 @@ export const extraChapter = {
         raise ValueError("La superficie debe ser positiva")
     return round(precio_eur / superficie_m2, 2)
 
-print(precio_por_m2(180000, «valor»))`,'Superficie en m²',['60','90','0'])),
+print(precio_por_m2(180000, «valor»))`,'Superficie en m²',[
+      ['60', 'Los 180 000 € se reparten entre 60 m². Cada metro cuadrado sale a 3000 €.'],
+      ['90', 'Para el mismo precio total hay más superficie. Dividir 180 000 entre 90 deja 2000 €/m².'],
+      ['0', 'Con cero metros cuadrados carece de sentido calcular un precio por metro cuadrado. La condición detiene la función con el mensaje «La superficie debe ser positiva» ^^antes de llegar a la división^^.']
+    ])),
       'Aquí el dominio de entrada son importes y superficies numéricos finitos. Se valida la restricción geométrica que necesita la división. Las **anotaciones de tipo** pueden ayudar a lectores y herramientas, pero una anotación por sí sola permite que Python reciba valores de otro tipo al ejecutar.',
 
       heading('software-refactor','Refactorizar conservando el comportamiento'),
-      'Una **refactorización** modifica la estructura interna conservando el comportamiento acordado. Antes de cambiar una función, identifica su contrato, sus consumidores y los casos límite. La prueba de esos resultados permite comprobar que la mejora mantiene las decisiones que ya importaban.',
+      "Puedes mejorar una receta sin cambiar lo que sale del horno. En código, **refactorizar** significa cambiar la estructura interna y ^^mantener el comportamiento acordado^^. Aquí la pregunta de control es muy concreta. Con las mismas viviendas, ¿seguimos devolviendo el mismo promedio, incluso cuando ninguna está publicada?",
       'El siguiente ejemplo calcula el promedio de superficie de las viviendas publicadas. La primera versión usa nombres difíciles de interpretar. La segunda expresa la selección y el resumen. La tercera entrega un contrato explícito para la ausencia de observaciones. Puedes recorrer las versiones y ver qué cambia.',
       visual('refactor','De un bucle difícil de leer a una operación con intención','refactorizar nombres selección agregación promedio lista vacía función pura'),
       'Una lista vacía queda representada por `None` en las tres versiones. Mantener esa decisión evita que una mejora estética cambie un resultado desconocido por un cero. Si necesitas cambiarla, trátala como una modificación del contrato y revisa quién consume el valor.',
@@ -281,12 +286,15 @@ print(precio_por_m2(180000, «valor»))`,'Superficie en m²',['60','90','0'])),
 def tarifa_de_prueba():
     return «valor»
 
-print(estimar(60, tarifa_de_prueba))`,'Tarifa de prueba',['2500','3000'])),
+print(estimar(60, tarifa_de_prueba))`,'Tarifa de prueba',[
+      ['2500', 'La fuente de prueba devuelve 2500 €/m² cada vez que se la llama. Para 60 m² la multiplicación da 150 000 €.'],
+      ['3000', 'El servicio recibe 3000 €/m² de la función inyectada. Al aplicar la misma regla a 60 m² obtiene 180 000 €.']
+    ])),
       'La función recibe una capacidad, `obtener_tarifa`. En la aplicación, esa capacidad podría consultar un repositorio. En la prueba devuelve una constante. La regla de multiplicación conserva el mismo punto de entrada.',
 
       heading('software-pipeline','Aplicarlo a un proyecto de datos'),
-      'Un **pipeline** conecta transformaciones con un propósito común. Conviene distinguir la carga de datos, su validación, las transformaciones, el entrenamiento y la evaluación. Esas etapas tienen entradas y salidas que puedes inspeccionar por separado.',
-      'Ajusta imputadores, escaladores y selectores con los datos de entrenamiento. Después aplica sus transformaciones a validación y test. Calcular esos parámetros usando todo el dataset introduciría **fuga de información** y sesgaría la evaluación.',
+      "Una vivienda llega a la API con superficie y zona. Si entrenaste el modelo convirtiendo las zonas en columnas indicadoras, esa vivienda debe pasar por ^^la misma conversión antes de recibir un precio^^. Un **pipeline** encadena los pasos y conserva las transformaciones que ya aprendiste. Así puedes probar el recorrido con una ficha conocida y comprobar el precio final.",
+      'Ajusta imputadores, escaladores y selectores ^^con los datos de entrenamiento^^. Después aplica sus transformaciones a validación y test. Calcular esos parámetros usando todo el dataset introduciría **fuga de información** y sesgaría la evaluación.',
       'Un notebook permite explorar hipótesis. Cuando una transformación se repite o se convierte en parte del producto, puede trasladarse a una función o módulo con argumentos y resultado explícitos. Conserva el notebook como consumidor de esas funciones.',
       steps(
         '**Define el contrato.** Columnas esperadas, unidades, tipos y política para ausencias o filas inválidas.',

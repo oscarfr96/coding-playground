@@ -115,9 +115,9 @@ function Refactor() {
 
 viviendas = «valor»
 print(media_publicadas(viviendas))`,'Datos',[
-    ['Dos viviendas publicadas','[{"m2": 60, "publicada": True}, {"m2": 80, "publicada": True}]'],
-    ['Lista vacía','[]'],
-    ['Solo una publicada','[{"m2": 60, "publicada": True}, {"m2": 80, "publicada": False}]']
+    ['Dos viviendas publicadas','[{"m2": 60, "publicada": True}, {"m2": 80, "publicada": True}]', 'Las dos viviendas cuentan. Al repartir 60 + 80 m² entre dos, las tres versiones devuelven 70 m².'],
+    ['Lista vacía','[]', 'Faltan superficies para calcular una media. La función devuelve None antes de intentar dividir entre cero.'],
+    ['Solo una publicada','[{"m2": 60, "publicada": True}, {"m2": 80, "publicada": False}]', 'El filtro deja fuera la vivienda de 80 m². El promedio de la única vivienda publicada es su propia superficie, 60 m².']
   ])
   return <figure className="extra-visual refactor"><figcaption>Refactorizar una función de análisis</figcaption>
     <div className="visual-options" role="group" aria-label="Versión de la refactorización">{refactorSteps.map((item,i)=><button key={item.title} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{item.title}</button>)}</div>

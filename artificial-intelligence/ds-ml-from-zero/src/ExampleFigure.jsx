@@ -56,8 +56,25 @@ function DistributionPreview({lastArea}) {
 }
 
 // These figures describe the selected input. Hand-edited code has its own console.
+function BayesCounts({percent}) {
+  const duplicates = 10000 * percent / 100
+  const originals = 10000 - duplicates
+  const hits = duplicates * 0.9
+  const falseAlarms = originals * 0.05
+  const number = value => value.toLocaleString('es-ES')
+  return <div className="bayes-counts"><table>
+    <caption>De 10 000 anuncios a la bandeja de alertas</caption>
+    <thead><tr><th scope="col">Anuncios</th><th scope="col">En el portal</th><th scope="col">Con alerta</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Duplicados</th><td>{number(duplicates)}</td><td>{number(hits)} (90 %)</td></tr>
+      <tr><th scope="row">Originales</th><td>{number(originals)}</td><td>{number(falseAlarms)} (5 %)</td></tr>
+    </tbody>
+  </table><p>Al abrir la bandeja solo ves la última columna. De sus <strong>{number(hits + falseAlarms)}</strong> alertas, <strong>{number(hits)}</strong> corresponden a duplicados.</p></div>
+}
+
 export function ExampleFigure({name, choice}) {
   const value = Number(choice)
+  if (name === 'bayes') return <BayesCounts percent={parseFloat(choice)}/>
   if (name === 'listas') {
     const values = [60, 80, 100]
     const position = value < 0 ? values.length + value : value

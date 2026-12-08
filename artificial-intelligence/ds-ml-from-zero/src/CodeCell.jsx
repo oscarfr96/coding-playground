@@ -1,3 +1,4 @@
+import Inline from './Inline'
 import {ExampleFigure} from './ExampleFigure'
 import React, {useEffect, useRef, useState} from 'react'
 import {basicSetup} from 'codemirror'
@@ -16,11 +17,12 @@ const colors = HighlightStyle.define([
   {tag:tags.operator,color:'#a23459'}
 ])
 
-export default function CodeCell({code, name, caption, choice, runnable=true}) {
+export default function CodeCell({code, name, caption, choice, explanation, runnable=true}) {
   const host = useRef(null), view = useRef(null), worker = useRef(null)
   const [source, setSource] = useState(code)
   const [result, setResult] = useState(null)
   const selected = choice?.options.find(option => option.code === source)
+  const reading = selected?.explanation ?? (source === code ? explanation : null)
   const busy = result?.state === 'loading' || result?.state === 'running'
 
   useEffect(() => {
@@ -94,5 +96,9 @@ export default function CodeCell({code, name, caption, choice, runnable=true}) {
       <button type="button" disabled={source===code} onClick={()=>replaceSource(code)}>Restablecer</button>
     </div>}
     {result && <div className={'console '+result.state} role="status"><small>{result.state==='error'?'Error de ejecución':'Salida'}</small><pre>{result.output}</pre></div>}
+    {reading && <details className="result-reading" key={source} open={result?.state === 'done'}>
+      <summary>Por qué sale este resultado</summary>
+      <p><Inline text={reading}/></p>
+    </details>}
   </figure>
 }
